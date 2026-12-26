@@ -5,7 +5,7 @@
  */
 
 import type { OpenCv } from "../cv/opencv.js";
-import type { GrayImage } from "../image/plane.js";
+import type { GrayImage, Mask } from "../image/plane.js";
 import type { StaffCanvas } from "../model/pipeline.js";
 import type { MultiStaff } from "../model/staff.js";
 import type { ModelSession } from "../models/session.js";
@@ -23,6 +23,12 @@ import {
   NEWLINE,
 } from "../transformer/symbol.js";
 import { withNoteColumns } from "./note-columns.js";
+import {
+  type ClefInForce,
+  carryClefInForce,
+  clefInForceAfter,
+  hasPrintedClef,
+} from "./printed-clef.js";
 import {
   ensureSameNumberOfStaffs,
   prepareStaffImageAndPageX,
@@ -80,6 +86,13 @@ export function joinVoice(
 }
 
 export interface ParseStaffsOptions extends DecodeOptions {
+  /**
+   * The page's filtered clefs_keys mask (PageDetection.clefsKeys). Given, a
+   * staff it shows no clef on carries the clef and key of the staff before
+   * it in the same voice (src/pipeline/printed-clef.ts). Absent, every
+   * staff is read as the transformer reads it, as homr does.
+   */
+  readonly clefsKeys?: Mask;
   /** After each staff's canvas ("dewarp") and after its tokens ("staff"), with the staffs done and the page's count. */
   readonly onStaff?: (
     stage: "dewarp" | "staff",
@@ -111,6 +124,7 @@ export async function parseStaffs(
   const voices: EncodedSymbol[][] = [];
   for (let voice = 0; voice < voiceCount; voice += 1) {
     const staffs: DecodedSymbol[][] = [];
+    let inForce: ClefInForce = {};
     for (const system of systems) {
       const staff = system.staffs[voice];
       if (staff !== undefined) {
@@ -122,7 +136,14 @@ export async function parseStaffs(
         );
         options.onStaff?.("dewarp", done + 1, total);
         // biome-ignore lint/performance/noAwaitInLoops: one staff at a time, as homr does; the sessions share one WebAssembly arena
-        const symbols = await parseStaffCanvas(sessions, canvas, options);
+        const decoded = await parseStaffCanvas(sessions, canvas, options);
+        const symbols =
+          options.clefsKeys === undefined ||
+          staff.isGrandstaff ||
+          hasPrintedClef(options.clefsKeys, staff)
+            ? decoded
+            : carryClefInForce(decoded, inForce);
+        inForce = clefInForceAfter(symbols, inForce);
         staffs.push(withNoteColumns(symbols, staff, toPageX, page.width));
         done += 1;
         options.onStaff?.("staff", done, total);

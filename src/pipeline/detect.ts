@@ -99,6 +99,7 @@ export function detectStaffsInImage(
     }
     const braceDot = predictBraceDot(cv, masks);
     return {
+      clefsKeys: masks.clefsKeys,
       multiStaffs: findBracesBracketsAndGrandStaffLines(
         ops,
         [top, ...below],

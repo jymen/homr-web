@@ -267,7 +267,11 @@ async function readPage(
     { decoder, encoder },
     detection.multiStaffs,
     detection.preprocessed,
-    { onStaff: report, ...(signal === undefined ? {} : { signal }) }
+    {
+      clefsKeys: detection.clefsKeys,
+      onStaff: report,
+      ...(signal === undefined ? {} : { signal }),
+    }
   );
 
   const { texts, title } =

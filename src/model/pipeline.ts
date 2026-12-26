@@ -175,6 +175,12 @@ export class DetectionError extends Error {
 
 /** The detect_staffs_in_image return without the title future and the debug object. */
 export interface PageDetection {
+  /**
+   * segnet's clefs_keys mask after noise filtering, in the space of
+   * `preprocessed`: where it is empty at a staff's start, the staff has no
+   * printed clef (src/pipeline/printed-clef.ts).
+   */
+  readonly clefsKeys: Mask;
   readonly multiStaffs: readonly MultiStaff[];
   readonly noise: NoiseOutcome;
   /** Every note found, in add_notes_to_staffs order (staff, then notehead); each is also in its staff's `symbols`. */
