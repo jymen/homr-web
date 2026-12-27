@@ -48,6 +48,8 @@ export interface StaffPosition {
   readonly cy: number;
   readonly h: number;
   readonly isGrandstaff: boolean;
+  /** As on StaffBox; not part of homr's file, which formatStaffPositions writes without it. */
+  readonly printedClef?: boolean;
   readonly w: number;
 }
 
@@ -57,6 +59,16 @@ export interface StaffBox {
   readonly cy: number;
   readonly h: number;
   readonly index: number;
+  /**
+   * Whether a clef is printed at the start of this staff, as segnet's
+   * clefs_keys mask shows it (hasPrintedClef, src/pipeline/printed-clef.ts).
+   * `false` is a staff printed with no clef, as tune books print every line
+   * of a tune after its first, so a staff with a clef after one without
+   * usually starts a new tune. Browser only, and absent on a grand staff
+   * (which is never checked) and wherever the mask was not looked at: the
+   * server's staves and readTextStrips' given ones.
+   */
+  readonly printedClef?: boolean;
   readonly w: number;
 }
 

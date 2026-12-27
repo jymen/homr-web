@@ -1,6 +1,7 @@
 /** save_staff_positions against the bytes homr wrote, from Python's multi staffs. */
 
 import { describe, expect, it } from "vitest";
+import { createMask } from "../src/image/plane.js";
 import { createStaff, createStaffPoint } from "../src/model/staff.js";
 import {
   formatStaffPositions,
@@ -53,6 +54,60 @@ describe("staffBoxes", () => {
       [1, 1],
       [2, 3],
     ]);
+  });
+});
+
+describe("printedClef", () => {
+  /** Two straight staves 17 px apart from x 150, tops at y 200 and 400. */
+  const staffAt = (top: number) =>
+    createStaff(
+      [150, 600, 1100, 1700].map((x) =>
+        createStaffPoint(
+          x,
+          [0, 17, 34, 51, 68].map((dy) => top + dy),
+          0
+        )
+      )
+    );
+  const page = { height: 600, width: 1920 };
+  /** A clef-sized blob at the start of the staff whose top line is at `top`. */
+  const maskWithClefAt = (top: number) => {
+    const mask = createMask(page.width, page.height);
+    for (let y = top - 25; y < top + 65; y += 1) {
+      mask.data.fill(1, y * mask.width + 166, y * mask.width + 208);
+    }
+    return mask;
+  };
+  const multi = (
+    ...staffs: [ReturnType<typeof staffAt>, ...ReturnType<typeof staffAt>[]]
+  ) => [{ connections: [], staffs }];
+
+  it("says which staff prints a clef at its start, and keeps it through the sort", () => {
+    const boxes = staffBoxes(
+      staffPositions(
+        multi(staffAt(400), staffAt(200)),
+        page,
+        maskWithClefAt(200)
+      )
+    );
+    expect(boxes.map((b) => [b.index, b.printedClef])).toEqual([
+      [0, true],
+      [1, false],
+    ]);
+  });
+
+  it("is absent without the mask, so the server's staves stay as they were", () => {
+    const [box] = staffBoxes(staffPositions(multi(staffAt(200)), page));
+    expect(box).toBeDefined();
+    expect(box && "printedClef" in box).toBe(false);
+  });
+
+  it("is absent on a grand staff, which is never checked", () => {
+    const grand = { ...staffAt(200), isGrandstaff: true };
+    const [box] = staffBoxes(
+      staffPositions(multi(grand), page, maskWithClefAt(200))
+    );
+    expect(box && "printedClef" in box).toBe(false);
   });
 });
 

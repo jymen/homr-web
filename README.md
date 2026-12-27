@@ -33,7 +33,7 @@ const result = await recognizer.recognizePage(pngBlob, {
 
 if (result.ok) {
   render(result.musicXml); // MusicXML 4.0, one part per voice, homr's title in work-title
-  console.log(result.staves); // [{ index, cx, cy, w, h }], page-normalised, top to bottom
+  console.log(result.staves); // [{ index, cx, cy, w, h, printedClef? }], page-normalised, top to bottom
   console.log(result.texts); // [{ staff, text, score, x0, y0, x1, y1 }], the chords above each staff
   console.log(result.tablature); // [{ index, lines, cx, cy, w, h, events, barlines, slurs, ... }], tab systems, their frets and rhythm
   console.log(result.noteColumns); // [x | null], one per <note> of musicXml: the x of its notehead
@@ -64,7 +64,11 @@ with `ok: false` and one of these codes in `error`:
 The result has the shape of the AbcMusicStudio server's homr route (`engine`,
 `ok`, `error`, `musicXml`, `log`, `durationMs`, `staves`, `texts`) plus
 `backend`, `tablature`, `noteColumns` and `buttonTabs`, which the server
-does not have yet. `texts` holds what RapidOCR reads in the strip from 1.9 to 0.05
+does not have yet. Each staff of a browser result also says, in
+`printedClef`, whether a clef is printed at its start (segnet's clef mask;
+absent on a grand staff): tune books print the clef only on a tune's first
+line, so a staff with a clef after one without usually starts a new tune.
+Such a clef-less staff is read in the clef and key of the staff above it. `texts` holds what RapidOCR reads in the strip from 1.9 to 0.05
 staff heights above each staff, 3 % of the page wider on the left and 2 % on
 the right: one entry per line of text, its box normalised to the page and
 rounded to 4 digits, its score to 3, sorted by staff and then from left to

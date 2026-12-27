@@ -98,6 +98,11 @@ suite("a staff printed with no clef, on the En Dro page", () => {
           { ocr: false }
         );
         expect(result.ok).toBe(true);
+        // Each tune's first line prints its clef, its second line none:
+        // what the app splits the page into tunes on.
+        expect(result.staves.map((staff) => staff.printedClef)).toEqual(
+          Array.from({ length: 10 }, (_, k) => k % 2 === 0)
+        );
         const xml = result.musicXml;
         // One clef for the page, treble; the key changes only where a tune
         // in another key starts.

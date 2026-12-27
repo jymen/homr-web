@@ -256,7 +256,11 @@ async function readPage(
   );
   report("detect", 1, 1);
   const staves = staffBoxes(
-    staffPositions(detection.multiStaffs, detection.preprocessed)
+    staffPositions(
+      detection.multiStaffs,
+      detection.preprocessed,
+      detection.clefsKeys
+    )
   );
   const crop = pageCrop(paper, page);
 

@@ -60,6 +60,14 @@ describe("columnInPage and staffInPage", () => {
     expect(staff.h).toBeCloseTo(0.04, 12);
   });
 
+  it("keep a staff's printedClef, and add none", () => {
+    const staff = { cx: 0.5, cy: 0, h: 0.05, index: 0, w: 1 };
+    expect(
+      staffInPage({ ...staff, printedClef: false }, crop).printedClef
+    ).toBe(false);
+    expect("printedClef" in staffInPage(staff, crop)).toBe(false);
+  });
+
   /**
    * The bug the crop fixes, in the lower half of a cropped photo where the
    * cropped frame pushes everything down: the staff is at 0.66 of the page

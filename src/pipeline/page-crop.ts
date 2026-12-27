@@ -39,6 +39,9 @@ export function staffInPage(staff: StaffBox, crop: PageCrop): StaffBox {
     cy: crop.y0 + staff.cy * height,
     h: staff.h * height,
     index: staff.index,
+    ...(staff.printedClef === undefined
+      ? {}
+      : { printedClef: staff.printedClef }),
     w: staff.w * width,
   };
 }
