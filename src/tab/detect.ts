@@ -699,8 +699,37 @@ function withoutBeamRows(lines: readonly PageLine[]): PageLine[] {
   return kept;
 }
 
+/**
+ * What the next line does to a group whose last line is `last`: joins it,
+ * ends it, or is passed over. A row shorter than the group's lines lying
+ * before the next line is due is a beam drawn across part of the staff,
+ * between two of its lines, and ends nothing. "Pays Vannetais - En Dro" page
+ * 9 (2026-12-27): tune 20's second line beams its notes over its two lowest
+ * lines, one beam row lay between them, the group stopped at four lines and
+ * passed for a mandolin tab, and the staff was painted out before homr read
+ * it.
+ */
+function nextInGroup(
+  line: PageLine,
+  first: PageLine,
+  last: PageLine,
+  gap: number
+): "end" | "join" | "pass" {
+  const overlap = Math.min(line.x1, first.x1) - Math.max(line.x0, first.x0);
+  const short =
+    overlap < TAB.minOverlap * Math.max(line.x1 - line.x0, first.x1 - first.x0);
+  if (short && line.y - last.y < gap * (1 - TAB.gapTolerance)) {
+    return "pass";
+  }
+  return Math.abs(line.y - last.y - gap) > gap * TAB.gapTolerance ||
+    short ||
+    line.breakLength > TAB.maxBreak * gap
+    ? "end"
+    : "join";
+}
+
 /** Runs of 4 to 6 evenly spaced lines of about one extent; longer runs are not systems. */
-function groupLines(
+export function groupLines(
   found: ReturnType<typeof findLines>,
   pageHeight: number
 ): LineGroup[] {
@@ -723,15 +752,12 @@ function groupLines(
     let j = i + 1;
     for (; j < lines.length; j += 1) {
       const line = lines[j] as PageLine;
-      const last = group.at(-1) as PageLine;
-      const overlap = Math.min(line.x1, first.x1) - Math.max(line.x0, first.x0);
-      if (
-        Math.abs(line.y - last.y - gap) > gap * TAB.gapTolerance ||
-        overlap <
-          TAB.minOverlap * Math.max(line.x1 - line.x0, first.x1 - first.x0) ||
-        line.breakLength > TAB.maxBreak * gap
-      ) {
+      const next = nextInGroup(line, first, group.at(-1) as PageLine, gap);
+      if (next === "end") {
         break;
+      }
+      if (next === "pass") {
+        continue;
       }
       group.push(line);
     }
