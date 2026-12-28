@@ -1,5 +1,10 @@
 # homr-web
 
+[![npm](https://img.shields.io/npm/v/homr-web.svg)](https://www.npmjs.com/package/homr-web)
+[![licence](https://img.shields.io/badge/licence-AGPL--3.0--only-blue.svg)](LICENSE)
+
+**npm:** [`homr-web`](https://www.npmjs.com/package/homr-web) · `npm install homr-web`
+
 A port of [homr](https://github.com/liebharc/homr), Christian Liebhardt's
 optical music recognition engine, to TypeScript running in the browser. A
 page of sheet music goes in, MusicXML and the chord symbols above each staff
